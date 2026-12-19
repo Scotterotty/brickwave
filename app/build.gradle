@@ -9,6 +9,17 @@ android {
         versionCode 3
         versionName '1.2'
     }
+    // If the build provides release.keystore (from the KEYSTORE_B64 secret), sign with it so updates install over each other.
+    if (file('release.keystore').exists()) {
+        signingConfigs {
+            debug {
+                storeFile file('release.keystore')
+                storePassword 'brickwave'
+                keyAlias 'brickwave'
+                keyPassword 'brickwave'
+            }
+        }
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
