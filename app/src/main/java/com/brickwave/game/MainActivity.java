@@ -6,6 +6,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -44,6 +45,26 @@ public class MainActivity extends Activity {
             ms = Math.max(1, Math.min(ms, 300));
             if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
             else v.vibrate(ms);
+        }
+
+        /** Matches the system bars to the game's light or dark look. */
+        @JavascriptInterface
+        public void setBars(final boolean light) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    int bg = Color.parseColor(light ? "#e9edfa" : "#141a3a");
+                    getWindow().setStatusBarColor(bg);
+                    getWindow().setNavigationBarColor(bg);
+                    web.setBackgroundColor(bg);
+                    int flags = 0;
+                    if (light) {
+                        flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                        if (Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    }
+                    getWindow().getDecorView().setSystemUiVisibility(flags);
+                }
+            });
         }
     }
 
