@@ -4,6 +4,9 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
@@ -26,9 +29,22 @@ public class MainActivity extends Activity {
         // The game draws its own dark look; stop Android from recoloring it when the phone is in dark mode.
         if (Build.VERSION.SDK_INT >= 33) s.setAlgorithmicDarkeningAllowed(false);
         else if (Build.VERSION.SDK_INT >= 29) s.setForceDark(WebSettings.FORCE_DARK_OFF);
+        web.addJavascriptInterface(new Haptics(), "NativeHaptics");
         setContentView(web);
         if (savedInstanceState == null) web.loadUrl("file:///android_asset/index.html");
         else web.restoreState(savedInstanceState);
+    }
+
+    /** Lets the game page vibrate the phone directly, which is more dependable than the WebView's own vibrate. */
+    public class Haptics {
+        @JavascriptInterface
+        public void buzz(int ms) {
+            Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+            if (v == null || !v.hasVibrator()) return;
+            ms = Math.max(1, Math.min(ms, 300));
+            if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+            else v.vibrate(ms);
+        }
     }
 
     @Override

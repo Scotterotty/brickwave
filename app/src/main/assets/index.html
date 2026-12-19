@@ -319,7 +319,8 @@ function pop(text,x,y,cls,delay){setTimeout(()=>{const d=document.createElement(
 let ac;
 function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
 function tone(f,d,type,v,delay){if(muted||!ac)return;try{const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
-function buzz(ms){if(!P.haptics)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+// the Android app provides NativeHaptics (the phone's vibrator directly); browsers fall back to navigator.vibrate
+function buzz(ms){if(!P.haptics)return;try{if(window.NativeHaptics)NativeHaptics.buzz(ms);else if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
 
 // ---------- placing a piece
 function linesWith(extra){ // rows/cols that are full once the cells in `extra` are filled
@@ -343,7 +344,7 @@ function place(i,r0,c0){
     if(S.board.every(v=>!v)){S.score+=300;pop('Clean sweep +300',innerWidth/2,R.top+R.height*.5,'big',400)}
     const base=330*Math.pow(1.06,Math.min(S.streak,12));for(let n=0;n<L+2;n++)tone(base*Math.pow(2,[0,4,7,12,16,19,24][Math.min(n,6)]/12),.25,'triangle',.13,n*.07);
     if(L>1||S.streak>2){wrap.classList.remove('shake');void wrap.offsetWidth;wrap.classList.add('shake')}
-    buzz(20+L*15);
+    buzz(30+L*15);
     S.lines+=L;S.lvlLines+=L;
     while(S.lvlLines>=need(S.level)){
       S.lvlLines-=need(S.level);S.level++;S.stoneCt=0;
@@ -352,7 +353,7 @@ function place(i,r0,c0){
     }
   }else{
     S.since++;if(S.since>=3){if(S.streak>1)pop('Streak lost',innerWidth/2,R.top+R.height*.6,'',0);S.streak=0;S.since=0}
-    tone(200,.09,'triangle',.15);tone(300,.07,'sine',.08,.03);buzz(8);
+    tone(200,.09,'triangle',.15);tone(300,.07,'sine',.08,.03);buzz(15);
   }
   // rising pressure: stones land on a timer from level 2
   const ev=stoneEvery(S.level);let stoneAt=-1;
