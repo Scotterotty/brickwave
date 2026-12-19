@@ -383,7 +383,8 @@ function gameOver(){
 // ---------- dragging
 function clearGhost(){ghost.forEach(el=>el.classList.remove('ghost','wc'));ghost=[]}
 function dragMove(e){
-  if(!drag)return;const p=drag.p,x=e.clientX-p.w*cs/2,y=drag.mouse?e.clientY-p.h*cs/2:e.clientY-cs*1.4-p.h*cs;
+  if(!drag||e.pointerId!==drag.id)return; // only the finger that picked the piece up moves it
+  const p=drag.p,x=e.clientX-p.w*cs/2,y=drag.mouse?e.clientY-p.h*cs/2:e.clientY-cs*1.4-p.h*cs;
   drag.el.style.transform=`translate(${x}px,${y}px)`;
   const R=boardEl.getBoundingClientRect(),c0=Math.round((x-R.left)/cs),r0=Math.round((y-R.top)/cs);
   if(drag.pos&&drag.pos[0]===r0&&drag.pos[1]===c0)return;
@@ -405,11 +406,11 @@ trayEl.addEventListener('pointerdown',e=>{
   const i=+slot.dataset.i,id=S.tray[i];if(id==null)return;
   e.preventDefault();audio();
   const p=SHAPES[id],el=pieceEl(p,cs);el.classList.add('float');$('#game').appendChild(el);
-  drag={i,p,el,pos:null,mouse:e.pointerType==='mouse'};slot.classList.add('lifted');tone(520,.05,'sine',.06);dragMove(e);
+  drag={i,p,el,pos:null,id:e.pointerId,mouse:e.pointerType==='mouse'};slot.classList.add('lifted');tone(520,.05,'sine',.06);dragMove(e);
 });
 addEventListener('pointermove',dragMove);
-addEventListener('pointerup',()=>dragEnd(false));
-addEventListener('pointercancel',()=>dragEnd(true));
+addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)dragEnd(false)});
+addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)dragEnd(true)});
 addEventListener('resize',layout);
 
 // ---------- buttons
