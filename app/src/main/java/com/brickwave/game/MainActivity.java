@@ -2,6 +2,7 @@ package com.brickwave.game;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -22,6 +23,9 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        // The game draws its own dark look; stop Android from recoloring it when the phone is in dark mode.
+        if (Build.VERSION.SDK_INT >= 33) s.setAlgorithmicDarkeningAllowed(false);
+        else if (Build.VERSION.SDK_INT >= 29) s.setForceDark(WebSettings.FORCE_DARK_OFF);
         setContentView(web);
         if (savedInstanceState == null) web.loadUrl("file:///android_asset/index.html");
         else web.restoreState(savedInstanceState);
