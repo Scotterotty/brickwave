@@ -374,7 +374,7 @@ function place(i,r0,c0){
   // rising pressure: stones land on a timer from level 2
   const ev=stoneEvery(S.level);let stoneAt=-1;
   if(ev&&++S.stoneCt>=ev){
-    S.stoneCt=0;const empty=[];S.board.forEach((v,k)=>!v&&empty.push(k));
+    S.stoneCt=0;const empty=[];S.board.forEach((v,k)=>{if(v)return;const l=linesWith(new Set([k]));if(!l.rows.length&&!l.cols.length)empty.push(k)}); // a stone never lands where it would complete a line
     if(empty.length){stoneAt=empty[Math.random()*empty.length|0];S.board[stoneAt]=STONE;tone(110,.2,'sawtooth',.08,.1)}
   }
   if(S.tray.every(x=>x==null))deal();
